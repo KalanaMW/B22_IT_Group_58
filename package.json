@@ -1,0 +1,23 @@
+{
+  "name": "qa-training-app-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Team 58 - IS4600 automated UI and API tests for the QA Training App (Cypress + Cucumber)",
+  "scripts": {
+    "open": "cypress open --e2e",
+    "test": "cypress run --expose \"tags=not @known-bug\"",
+    "test:api": "cypress run --expose \"tags=@api and not @known-bug\"",
+    "test:ui": "cypress run --expose \"tags=@ui and not @known-bug\"",
+    "test:known-bugs": "cypress run --expose \"tags=@known-bug,htmlOutput=reports/known-bugs-report.html\"",
+    "test:tag": "cypress run --expose",
+    "ci:regression": "cypress run --expose \"tags=not @known-bug,htmlOutput=reports/regression-report.html\" --reporter junit --reporter-options \"mochaFile=reports/junit/regression-[hash].xml\"",
+    "ci:known-bugs": "cypress run --expose \"tags=@known-bug,htmlOutput=reports/known-bugs-report.html\" --reporter junit --reporter-options \"mochaFile=reports/junit/known-bugs-[hash].xml\""
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "2.2.8",
+    "cypress": "15.21.2",
+    "esbuild": "0.28.2",
+    "mysql2": "3.27.0"
+  }
+}
