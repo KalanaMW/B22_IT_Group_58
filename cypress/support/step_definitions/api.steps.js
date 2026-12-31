@@ -36,6 +36,10 @@ When('I send a {word} request to {string}', (method, path) => send(method, path)
 When('I send a {word} request to {string} with body:', (method, path, json) =>
   send(method, path, () => JSON.parse(fillIds(json))));
 
+// The JSON text is sent without re-formatting it, so a price like 10.500 keeps its zeros. IDs are filled in.
+When('I send a {word} request to {string} with raw JSON:', (method, path, json) =>
+  send(method, path, () => fillIds(json), { 'Content-Type': 'application/json' }));
+
 // For malformed JSON or a wrong Content-Type: the text is sent exactly as written.
 When('I send a {word} request to {string} with {string} text:', (method, path, contentType, text) =>
   send(method, path, () => text, { 'Content-Type': contentType }));
@@ -70,6 +74,11 @@ Then('the response should contain:', (table) => {
 
 Then('the response field {string} should not be present', (path) => {
   cy.then(() => expect(read(path), path).to.eq(undefined));
+});
+
+// The listed field errors and no others. Table without a header row: | field | message |
+Then('the response should have only these errors:', (table) => {
+  cy.then(() => expect(read('errors'), 'errors').to.deep.eq(table.rowsHash()));
 });
 
 // Checks the full list in order. Table without a header row, one value per row.

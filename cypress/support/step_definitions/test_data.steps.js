@@ -24,6 +24,19 @@ Given('these plants exist:', (table) => {
   });
 });
 
+// Sells the plant the way the Sell Plant page does, so the plant has a sales record.
+Given('an Admin sale of {int} {string} exists', (quantity, plant) => {
+  cy.getToken('admin', ADMIN).then((token) => {
+    cy.api({
+      method: 'POST',
+      url: '/api/admin/sales',
+      token,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: { plantId: Number(fillIds(`{plant:${plant}}`)), quantity },
+    }).then((res) => expect(res.status, `setup: sell ${quantity} "${plant}"`).to.eq(201));
+  });
+});
+
 // Sent with the header the Register page uses. Without it the account cannot log in (BUG-003).
 Given('Client {string} exists with password {string}', (username, password) => {
   cy.api({
