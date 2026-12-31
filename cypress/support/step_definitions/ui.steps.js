@@ -28,6 +28,13 @@ Given('I am logged in to the Client App', () => cy.loginThroughPage('client', CL
 Given('I am logged in to the Client App as {string} with password {string}', (username, password) =>
   cy.loginThroughPage('client', { username, password }));
 
+// Forgets every login in the browser, so the next page opens as a Guest.
+Given('I use the Client App as a Guest', () => {
+  cy.clearAllCookies();
+  cy.clearAllLocalStorage();
+  cy.clearAllSessionStorage();
+});
+
 When('I open the page {string}', (path) => {
   cy.then(() => cy.visit(fillIds(path)));
 });
@@ -48,6 +55,11 @@ When('I click {string}', (button) => {
 
 When('I click {string} in the {string} row', (button, name) => {
   tableRow(name).contains('a, button', button).click();
+});
+
+// First click sorts ascending, second click descending.
+When('I click the column header {string}', (column) => {
+  cy.contains('table thead th button', column).click();
 });
 
 When('I confirm the dialog', () => answerDialog('confirm-ok'));
@@ -71,6 +83,17 @@ Then('I should see the error {string} below {string}', (message, field) => {
   });
 });
 
+Then('I should see no error below {string}', (field) => {
+  cy.byTestId(`${field}-error`).should('not.be.visible');
+});
+
+// All options, in any order. Table without a header row, one option per row.
+Then('the options in {string} should be:', (field, table) => {
+  cy.byTestId(field).find('option').should(($options) => {
+    expect([...$options].map((option) => clean(option.text))).to.have.members(table.raw().flat());
+  });
+});
+
 Then('the dialog should show {string}', (message) => {
   cy.byTestId('confirm-message').should('be.visible').and(($dialog) => {
     expect(clean($dialog.text())).to.eq(message);
@@ -80,6 +103,33 @@ Then('the dialog should show {string}', (message) => {
 Then('{string} should show {string}', (element, text) => {
   cy.byTestId(element).should('be.visible').and(($el) => {
     expect(clean($el[0].innerText)).to.eq(text);
+  });
+});
+
+Then('the background color of {string} should be {string}', (element, color) => {
+  cy.byTestId(element).should('have.css', 'background-color', color);
+});
+
+// All columns, from left to right.
+Then('the list should have these columns:', (table) => {
+  cy.get('table thead th').should(($headers) => {
+    expect([...$headers].map(cellText)).to.deep.eq(table.raw().flat());
+  });
+});
+
+// The whole list, from top to bottom (first column). No other rows are allowed.
+Then('the list should show only these names in this order:', (table) => {
+  cy.get('table tbody tr').should(($rows) => {
+    expect([...$rows].map((tr) => cellText(tr.cells[0]))).to.deep.eq(table.raw().flat());
+  });
+});
+
+Then('every row in the list should have the buttons {string} and {string}', (first, second) => {
+  cy.get('table tbody tr').should(($rows) => {
+    [...$rows].forEach((tr) => {
+      const buttons = [...tr.querySelectorAll('a, button')].map((button) => clean(button.textContent));
+      expect(buttons, `buttons of "${cellText(tr.cells[0])}"`).to.deep.eq([first, second]);
+    });
   });
 });
 
