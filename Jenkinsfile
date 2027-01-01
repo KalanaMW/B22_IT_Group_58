@@ -17,6 +17,7 @@ pipeline {
     stage('Check QA environment') {
       steps {
         sh '''
+          set +x
           set -eu
           test "$BASE_URL" = 'http://team58-qa-app:8080'
           test "$DB_HOST" = 'team58-qa-db'
