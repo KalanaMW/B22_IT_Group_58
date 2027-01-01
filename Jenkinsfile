@@ -1,53 +1,56 @@
-// Runs the automated tests on a Windows Jenkins machine.
-// The QA Training App and MySQL must already be running on the same machine.
+// Runs two smoke tests against the dedicated Team 58 QA stack on Oracle A1.
 pipeline {
-  agent any
+  agent { label 'team58-cypress' }
 
   options {
-    timeout(time: 60, unit: 'MINUTES')
-    disableConcurrentBuilds() // all tests share one database
+    disableConcurrentBuilds()
+    timeout(time: 25, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '10'))
   }
 
   environment {
-    BASE_URL = 'http://localhost:8080'
+    CI = 'true'
     NO_COLOR = '1'
   }
 
   stages {
+    stage('Check QA environment') {
+      steps {
+        sh '''
+          set -eu
+          test "$BASE_URL" = 'http://team58-qa-app:8080'
+          test "$DB_HOST" = 'team58-qa-db'
+          test "$DB_NAME" = 'team58_qa_ci'
+          test -n "$DB_USER"
+          test -n "$DB_PASSWORD"
+          node --version
+          curl --fail --silent --show-error --max-time 10 "$BASE_URL/api/health"
+        '''
+      }
+    }
     stage('Install') {
       steps {
-        bat 'if exist reports rmdir /s /q reports'
-        bat 'npm ci --no-audit --no-fund'
+        sh 'npm ci --no-audit --no-fund'
       }
     }
-
-    stage('Check the app is running') {
+    stage('M6 API and UI smoke tests') {
       steps {
-        bat 'curl --fail --silent --show-error --output NUL %BASE_URL%/admin/login'
-      }
-    }
-
-    // A failure here is a new problem, so it fails the build.
-    stage('Regression tests') {
-      steps {
-        bat 'npm run ci:regression'
-      }
-    }
-
-    // These tests fail because of bugs already reported in Task 3.
-    // The stage is marked unstable, but the build is not blocked.
-    stage('Known bugs') {
-      steps {
-        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-          bat 'npm run ci:known-bugs'
+        dir('reports') {
+          deleteDir()
         }
+        sh '''
+          ./node_modules/.bin/cypress run --browser electron \
+            --spec 'cypress/e2e/api/m6_sales_purchases.feature,cypress/e2e/ui/m6_sales_purchases.feature' \
+            --expose 'tags=@M6-API-01 or @M6-UI-02,htmlOutput=reports/team58-pilot.html' \
+            --reporter junit --reporter-options 'mochaFile=reports/junit/team58-pilot-[hash].xml'
+        '''
       }
     }
   }
 
   post {
     always {
-      junit testResults: 'reports/junit/regression-*.xml', allowEmptyResults: true
+      junit testResults: 'reports/junit/team58-pilot-*.xml', allowEmptyResults: true
       archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
     }
   }
