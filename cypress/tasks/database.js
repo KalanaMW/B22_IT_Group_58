@@ -31,4 +31,23 @@ async function resetDatabase() {
   return null;
 }
 
-module.exports = { resetDatabase };
+// Sales date scenarios need stored timestamps on both sides of a calendar boundary.
+async function setM6SaleTime({ id, utc }) {
+  if (!Number.isSafeInteger(id) || id < 1 || typeof utc !== 'string'
+      || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(utc)
+      || !Number.isFinite(Date.parse(utc))) {
+    throw new Error('Expected a sale ID and a UTC timestamp with seconds.');
+  }
+  const db = await mysql.createConnection(settings);
+  try {
+    const [result] = await db.execute('UPDATE sales SET sold_at = ? WHERE id = ?', [
+      utc.slice(0, -1).replace('T', ' '), id,
+    ]);
+    if (result.affectedRows !== 1) throw new Error('Expected exactly one sale to update.');
+  } finally {
+    await db.end();
+  }
+  return null;
+}
+
+module.exports = { resetDatabase, setM6SaleTime };

@@ -2,7 +2,8 @@ const { defineConfig } = require('cypress');
 const createBundler = require('@bahmutov/cypress-esbuild-preprocessor');
 const { addCucumberPreprocessorPlugin } = require('@badeball/cypress-cucumber-preprocessor');
 const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor/esbuild');
-const { resetDatabase } = require('./cypress/tasks/database');
+const { resetDatabase, setM6SaleTime } = require('./cypress/tasks/database');
+const { sendM6ConcurrentPurchases } = require('./cypress/tasks/purchases');
 
 module.exports = defineConfig({
   allowCypressEnv: false,
@@ -20,7 +21,11 @@ module.exports = defineConfig({
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
       on('file:preprocessor', createBundler({ plugins: [createEsbuildPlugin(config)] }));
-      on('task', { resetDatabase });
+      on('task', {
+        resetDatabase,
+        setM6SaleTime,
+        sendM6ConcurrentPurchases: (input) => sendM6ConcurrentPurchases(config.baseUrl, input),
+      });
       return config;
     },
   },
