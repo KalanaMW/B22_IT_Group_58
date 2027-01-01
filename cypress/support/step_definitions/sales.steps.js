@@ -121,7 +121,9 @@ Then('the {string} should be empty with message {string}', (id, message) =>
   cy.byTestId(id).find('tbody tr').should(($rows) => {
     expect($rows, 'empty-state row').to.have.length(1);
     expect($rows[0].cells).to.have.length(1);
-    expect(text($rows[0].cells[0])).to.eq(message);
+    const cell = $rows[0].cells[0];
+    const messageNode = cell.querySelector('[data-testid="purchases-empty"]') || cell;
+    expect(text(messageNode)).to.eq(message);
   }));
 
 Then('the Admin customer should be shown as a grey badge', () =>
@@ -168,7 +170,7 @@ Then('Admin records should show {string} with stock {int}', (plant, stock) =>
     })));
 
 Then('the Browse plants link should lead to the Plant Catalog', () =>
-  cy.contains('a', /^Browse plants$/).should('be.visible').and('have.attr', 'href', '/client/plants'));
+  cy.byTestId('browse-plants').should('be.visible').and('have.attr', 'href', '/client/plants'));
 
 Then('purchase rows should have no Edit or Cancel actions', () =>
   cy.byTestId('purchases-table').find('tbody tr')
