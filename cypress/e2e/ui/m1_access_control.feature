@@ -16,3 +16,13 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/admin/login"
     And "login-title" should show "Admin Login"
     And I should not see "sell-form"
+
+  @M1-UI-03
+  Scenario: M1-UI-03 A Client who opens the Dashboard is sent to the Admin login page and stays logged in to the Client App
+    Given I am logged in to the Client App
+    When I open the page "/admin/dashboard"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "dashboard-main-categories"
+    When I open the page "/client/plants"
+    Then the header should show the Client "user"
