@@ -56,3 +56,11 @@ Feature: M1 User Roles and Access Control (UI)
     Then "page-title" should show "Plant Catalog"
     And the Plant Catalog should list "Aloe Vera"
     And the header should show the Guest links
+
+  @M1-UI-07
+  Scenario: M1-UI-07 A Guest who opens My Purchases is sent to the Client login page
+    Given I use the Client App as a Guest
+    When I open the page "/client/purchases"
+    Then I should be on the Client login page with return page "/client/purchases"
+    And "login-title" should show "Login"
+    And I should not see "purchases-table"
