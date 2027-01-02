@@ -152,3 +152,19 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/client/register"
     And "register-title" should show "Create an account"
     And the header should show the Guest links
+
+  @M1-UI-14
+  Scenario: M1-UI-14 A Client opens My Purchases from the Plant Details header and sees their own purchase
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And the default Client has bought 1 "Aloe Vera"
+    And I am logged in to the Client App
+    When I open the page "/client/plants/{plant:Aloe Vera}"
+    And I click "header-my-purchases"
+    Then I should be on the page "/client/purchases"
+    And the "purchases-table" should list only these transactions:
+      | plant     | quantity | unit price | total |
+      | Aloe Vera | 1        | 12.50      | 12.50 |
