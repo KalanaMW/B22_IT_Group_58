@@ -176,3 +176,18 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/admin/login"
     And "login-title" should show "Admin Login"
     And I should not see "plant-form"
+
+  @M1-UI-16
+  Scenario: M1-UI-16 A Guest sees the Plant Details page without logging in
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I use the Client App as a Guest
+    When I open the page "/client/plants/{plant:Aloe Vera}"
+    Then "plant-name" should show "Aloe Vera"
+    And "plant-category" should show "Indoor > Succulent"
+    And "plant-price" should show "12.50"
+    And I should be on the page "/client/plants/{plant:Aloe Vera}"
+    And the header should show the Guest links
