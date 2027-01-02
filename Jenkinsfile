@@ -1,4 +1,4 @@
-// Runs two smoke tests against the dedicated Team 58 QA stack on Oracle A1.
+// Runs the merged regression suite against the dedicated Team 58 QA stack on Oracle A1.
 pipeline {
   agent { label 'team58-cypress' }
 
@@ -43,14 +43,9 @@ pipeline {
         sh 'npm ci --no-audit --no-fund'
       }
     }
-    stage('M6 API and UI smoke tests') {
+    stage('API and UI regression tests') {
       steps {
-        sh '''
-          ./node_modules/.bin/cypress run --browser electron \
-            --spec 'cypress/e2e/api/m6_sales_purchases.feature,cypress/e2e/ui/m6_sales_purchases.feature' \
-            --expose 'tags=@M6-API-01 or @M6-UI-02,htmlOutput=reports/team58-pilot.html' \
-            --reporter junit --reporter-options 'mochaFile=reports/junit/team58-pilot-[hash].xml'
-        '''
+        sh 'npm run ci:regression'
       }
     }
   }
