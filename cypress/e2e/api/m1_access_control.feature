@@ -144,3 +144,19 @@ Feature: M1 User Roles and Access Control (API)
     And the response should contain:
       | success            | true |
       | data.totalElements | 0    |
+
+  @M1-API-12
+  Scenario: M1-API-12 A category sent as plain text is rejected
+    Given I use an Admin token
+    When I send a POST request to "/api/admin/categories" with "text/plain" text:
+      """
+      Herbs
+      """
+    Then the response status should be 415
+    And the response should contain:
+      | success | false                                 |
+      | message | Content-Type must be application/json |
+    When I send a GET request to "/api/admin/categories?search=Herbs"
+    Then the response status should be 200
+    And the response should contain:
+      | data.totalElements | 0 |
