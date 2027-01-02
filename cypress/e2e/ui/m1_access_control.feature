@@ -110,3 +110,11 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/client/purchases"
     And "page-title" should show "My Purchases"
     And the header should show the Client "user"
+
+  @M1-UI-11
+  Scenario: M1-UI-11 A Guest who opens /client is sent to the Plant Catalog with the Guest header
+    Given I use the Client App as a Guest
+    When I open the page "/client"
+    Then I should be on the page "/client/plants"
+    And "page-title" should show "Plant Catalog"
+    And the header should show the Guest links
