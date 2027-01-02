@@ -26,3 +26,11 @@ Feature: M1 User Roles and Access Control (UI)
     And I should not see "dashboard-main-categories"
     When I open the page "/client/plants"
     Then the header should show the Client "user"
+
+  @M1-UI-04
+  Scenario: M1-UI-04 A Client who opens Users is sent to the Admin login page
+    Given I am logged in to the Client App
+    When I open the page "/admin/users"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "users-table"
