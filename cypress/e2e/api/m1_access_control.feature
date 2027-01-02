@@ -11,3 +11,13 @@ Feature: M1 User Roles and Access Control (API)
       | success | false                   |
       | message | Authentication required |
     And the response field "data" should not be present
+
+  @M1-API-02
+  Scenario: M1-API-02 An Admin API rejects a malformed token
+    Given I use the token "abc.def.ghi"
+    When I send a GET request to "/api/admin/plants"
+    Then the response status should be 401
+    And the response should contain:
+      | success | false                    |
+      | message | Invalid or expired token |
+    And the response field "data" should not be present
