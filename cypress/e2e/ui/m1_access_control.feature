@@ -77,3 +77,19 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/admin/login"
     And "login-title" should show "Admin Login"
     And I should not see "plant-form"
+
+  @M1-UI-09
+  Scenario: M1-UI-09 An Admin opens every page from the navigation menu and only the open page is highlighted
+    Given I am logged in to the Admin App
+    When I click "Categories" in the navigation menu
+    Then I should be on the page "/admin/categories"
+    And only "Categories" should be highlighted in the navigation menu
+    When I click "Plants" in the navigation menu
+    Then I should be on the page "/admin/plants"
+    And only "Plants" should be highlighted in the navigation menu
+    When I click "Sales" in the navigation menu
+    Then I should be on the page "/admin/sales"
+    And only "Sales" should be highlighted in the navigation menu
+    When I click "Users" in the navigation menu
+    Then I should be on the page "/admin/users"
+    And only "Users" should be highlighted in the navigation menu

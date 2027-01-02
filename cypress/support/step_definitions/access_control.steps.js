@@ -1,4 +1,12 @@
-import { Then } from '@badeball/cypress-cucumber-preprocessor';
+import { When, Then } from '@badeball/cypress-cucumber-preprocessor';
+
+When('I click {string} in the navigation menu', (item) => {
+  cy.get('#admin-menu').contains('a', item).click();
+});
+
+Then('only {string} should be highlighted in the navigation menu', (item) => {
+  cy.get('#admin-menu a.active').should('have.length', 1).and('have.text', item);
+});
 
 Then('I should be on the Client login page with return page {string}', (page) => {
   cy.location().should(({ pathname, search }) => {
