@@ -227,3 +227,22 @@ Feature: M1 User Roles and Access Control (API)
       | {indoorCactusId}   |
       | {category:Indoor}  |
       | {category:Outdoor} |
+
+  @M1-API-17
+  Scenario: M1-API-17 The category list has the default paging fields and no errors
+    Given main category "Indoor" exists
+    And I use an Admin token
+    When I send a GET request to "/api/admin/categories"
+    Then the response status should be 200
+    And the response should contain:
+      | success            | true                              |
+      | message            | Categories retrieved successfully |
+      | data.page          | 1                                 |
+      | data.size          | 10                                |
+      | data.totalElements | 1                                 |
+      | data.totalPages    | 1                                 |
+      | data.first         | true                              |
+      | data.last          | true                              |
+    And the response list "data.content" should have "name" in this order:
+      | Indoor |
+    And the response field "errors" should not be present
