@@ -21,3 +21,13 @@ Feature: M1 User Roles and Access Control (API)
       | success | false                    |
       | message | Invalid or expired token |
     And the response field "data" should not be present
+
+  @M1-API-03
+  Scenario: M1-API-03 A Client Protected API rejects a malformed token
+    Given I use the token "abc.def.ghi"
+    When I send a GET request to "/api/client/purchases"
+    Then the response status should be 401
+    And the response should contain:
+      | success | false                    |
+      | message | Invalid or expired token |
+    And the response field "data" should not be present
