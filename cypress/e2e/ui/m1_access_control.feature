@@ -8,3 +8,11 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/admin/login"
     And "login-title" should show "Admin Login"
     And I should not see "categories-table"
+
+  @M1-UI-02
+  Scenario: M1-UI-02 A Guest who opens Sell Plant is sent to the Admin login page
+    Given I use the Client App as a Guest
+    When I open the page "/admin/sales/new"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "sell-form"
