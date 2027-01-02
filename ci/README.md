@@ -1,6 +1,6 @@
 # Linux Jenkins regression run
 
-The `team58-linux-pilot` Jenkins job checks out `ci/linux-jenkins` and runs the [Jenkinsfile](../Jenkinsfile) on the dedicated `team58-cypress` ARM64 runner. The QA Training App and its disposable MySQL database are on a private Docker network.
+The `team58-linux-pilot` Jenkins job checks out the branch selected in its configuration and runs the [Jenkinsfile](../Jenkinsfile) on the dedicated `team58-cypress` ARM64 runner. The checkout commit appears in **Console Output**. The QA Training App and its disposable MySQL database are on a private Docker network.
 
 ## Run a build
 

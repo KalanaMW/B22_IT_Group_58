@@ -10,7 +10,7 @@ Team 58, IS4600 IT Quality Assurance.
 |---|---|
 | Cypress | Runs the UI tests in a browser and sends the API requests |
 | Cucumber | Describes each test as Given / When / Then sentences |
-| Jenkins | Runs the tests automatically when a branch changes |
+| Jenkins | Runs the regression suite on the Linux CI runner |
 
 ## Scope
 
@@ -76,11 +76,6 @@ A test that fails because of a bug in the Task 3 bug report is tagged `@known-bu
 
 ## Continuous integration
 
-The Jenkins pipeline runs these stages for every branch:
+Start the Jenkins regression job manually with **Build Now**. It checks the QA environment, installs the locked dependencies, and runs the API and UI scenarios from the selected branch, excluding scenarios tagged `@known-bug`.
 
-1. **Install** the project.
-2. **Check the app is running.**
-3. **Regression tests:** a failure here fails the build.
-4. **Known bugs:** these run separately and do not fail the build.
-
-The test results and reports are saved with each build.
+A regression failure fails the build. Jenkins publishes the test results and saves the reports with each build. See the [Linux Jenkins run guide](ci/README.md) for setup and reporting details.
