@@ -64,3 +64,16 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the Client login page with return page "/client/purchases"
     And "login-title" should show "Login"
     And I should not see "purchases-table"
+
+  @M1-UI-08
+  Scenario: M1-UI-08 A Guest who opens Edit Plant is sent to the Admin login page
+    Given main category "Indoor" exists
+    And sub-category "Foliage" exists under "Indoor"
+    And these plants exist:
+      | name        | category | price | quantity |
+      | Snake Plant | Foliage  | 15.00 | 10       |
+    And I use the Client App as a Guest
+    When I open the page "/admin/plants/edit/{plant:Snake Plant}"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "plant-form"
