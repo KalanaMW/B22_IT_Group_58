@@ -89,3 +89,19 @@ Feature: M1 User Roles and Access Control (API)
       | Indoor |
     And the response list "data.0.subCategories" should have "name" in this order:
       | Succulent |
+
+  @M1-API-08
+  Scenario: M1-API-08 The public plant details accept a Client token
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I use a Client token
+    When I send a GET request to "/api/client/public/plants/{plant:Aloe Vera}"
+    Then the response status should be 200
+    And the response should contain:
+      | success           | true               |
+      | data.id           | {plant:Aloe Vera}  |
+      | data.name         | Aloe Vera          |
+      | data.categoryPath | Indoor > Succulent |
