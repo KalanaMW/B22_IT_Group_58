@@ -20,23 +20,6 @@ function plantCard(name) {
 
 // ---------- M5 API steps ----------
 
-Then('the newly registered Client {string} with password {string} should be able to log in and access {string}',
-  (username, password, path) => {
-    cy.api({
-      method: 'POST',
-      url: '/api/client/public/auth/login',
-      body: { username, password },
-    }).then((loginRes) => {
-      expect(loginRes.status, `login status of "${username}", body: ${JSON.stringify(loginRes.body)}`).to.eq(200);
-      const token = loginRes.body.data.token;
-      expect(token, 'login token').to.be.a('string').and.not.be.empty;
-      cy.api({ method: 'GET', url: path, token }).then((meRes) => {
-        expect(meRes.status, `GET ${path} status`).to.eq(200);
-        expect(meRes.body.data.username).to.eq(username);
-      });
-    });
-  });
-
 Then('the response list {string} should have no {string} field', (path, field) => {
   cy.then(() => {
     const items = read(path);

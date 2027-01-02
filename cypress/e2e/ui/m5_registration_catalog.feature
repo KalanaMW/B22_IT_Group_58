@@ -71,7 +71,7 @@ Feature: M5 Client Registration, Plant Catalog and Plant Details (UI)
     And I should see no error below "register-confirm-password"
 
   @M5-UI-05
-  Scenario: M5-UI-05 Registration rejects passwords missing an uppercase or lowercase letter
+  Scenario: M5-UI-05 Registration rejects passwords missing a number or a lowercase letter
     Given I use the Client App as a Guest
     When I open the page "/client/register"
     And I enter "Kasun Silva" in "register-full-name"
@@ -200,7 +200,7 @@ Feature: M5 Client Registration, Plant Catalog and Plant Details (UI)
     Then the catalog should show no plants and the empty message "No plants found"
 
   # Real app bug in catalog.js: OUT_OF_STOCK plants are overridden to IN_STOCK with Buy enabled on the catalog page
-  @M5-UI-12 @known-bug
+  @M5-UI-12 @known-bug @BUG-005
   Scenario: M5-UI-12 Plant catalog displays correct stock badges and Buy button states
     Given main category "Indoor" exists
     And sub-category "Succulent" exists under "Indoor"
