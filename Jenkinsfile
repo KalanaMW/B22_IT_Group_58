@@ -4,6 +4,7 @@ pipeline {
 
   options {
     disableConcurrentBuilds()
+    skipDefaultCheckout()
     timeout(time: 25, unit: 'MINUTES')
     buildDiscarder(logRotator(numToKeepStr: '10'))
   }
@@ -14,6 +15,14 @@ pipeline {
   }
 
   stages {
+    stage('Prepare workspace') {
+      steps {
+        dir('reports') {
+          deleteDir()
+        }
+        checkout scm
+      }
+    }
     stage('Check QA environment') {
       steps {
         sh '''
@@ -36,9 +45,6 @@ pipeline {
     }
     stage('M6 API and UI smoke tests') {
       steps {
-        dir('reports') {
-          deleteDir()
-        }
         sh '''
           ./node_modules/.bin/cypress run --browser electron \
             --spec 'cypress/e2e/api/m6_sales_purchases.feature,cypress/e2e/ui/m6_sales_purchases.feature' \
