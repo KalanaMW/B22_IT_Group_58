@@ -93,3 +93,20 @@ Feature: M1 User Roles and Access Control (UI)
     When I click "Users" in the navigation menu
     Then I should be on the page "/admin/users"
     And only "Users" should be highlighted in the navigation menu
+
+  @M1-UI-10
+  Scenario: M1-UI-10 An Admin and a Client stay logged in to their own apps in the same browser
+    Given I am logged in to the Admin App
+    And I am logged in to the Client App
+    When I open the page "/admin/dashboard"
+    Then I should be on the page "/admin/dashboard"
+    And "page-title" should show "Dashboard"
+    When I open the page "/client/plants"
+    Then the header should show the Client "user"
+    When I open the page "/admin/users"
+    Then I should be on the page "/admin/users"
+    And "page-title" should show "Users"
+    When I open the page "/client/purchases"
+    Then I should be on the page "/client/purchases"
+    And "page-title" should show "My Purchases"
+    And the header should show the Client "user"
