@@ -31,3 +31,13 @@ Feature: M1 User Roles and Access Control (API)
       | success | false                    |
       | message | Invalid or expired token |
     And the response field "data" should not be present
+
+  @M1-API-04
+  Scenario: M1-API-04 An Admin token cannot read Client account details
+    Given I use an Admin token
+    When I send a GET request to "/api/client/me"
+    Then the response status should be 403
+    And the response should contain:
+      | success | false                                              |
+      | message | You do not have permission to access this resource |
+    And the response field "data" should not be present
