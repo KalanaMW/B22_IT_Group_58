@@ -115,3 +115,13 @@ Feature: M1 User Roles and Access Control (API)
       | success | false              |
       | message | Resource not found |
     And the response field "data" should not be present
+
+  @M1-API-10
+  Scenario: M1-API-10 The dashboard summary does not support DELETE
+    Given I use an Admin token
+    When I send a DELETE request to "/api/admin/dashboard/summary"
+    Then the response status should be 405
+    And the response should contain:
+      | success | false                                            |
+      | message | Method DELETE is not supported for this endpoint |
+    And the response field "data" should not be present
