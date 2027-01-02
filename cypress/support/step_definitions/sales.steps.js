@@ -39,6 +39,9 @@ Given('the default Client has bought {int} {string}', (quantity, plant) =>
 Given('the last purchase was recorded at {string}', (utc) =>
   cy.then(() => cy.task('setM6SaleTime', { id: Number(fillIds('{lastPurchase}')), utc })));
 
+Given('I remember the last purchase as {string}', (name) =>
+  cy.then(() => saveId(name, Number(fillIds('{lastPurchase}')))));
+
 Given('these Admin sales of {string} exist:', (plant, table) =>
   cy.getToken('admin', ADMIN).then((token) => {
     for (const { utc } of table.hashes()) {
@@ -132,6 +135,11 @@ Then('the Admin customer should be shown as a grey badge', () =>
 function dateCell(tableId) {
   return cy.byTestId(tableId).find(tableId === 'sales-table' ? '.sale-date' : '.purchase-date').first();
 }
+
+Then('the {string} should show {string} as the transaction time', (tableId, expected) =>
+  dateCell(tableId).should(($cell) => {
+    expect(text($cell[0]), 'displayed transaction time').to.eq(expected);
+  }));
 
 Then('the {string} should show the transaction time in Sri Lanka time', (tableId) =>
   dateCell(tableId).should(($cell) => {
