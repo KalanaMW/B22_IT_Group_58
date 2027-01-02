@@ -168,3 +168,11 @@ Feature: M1 User Roles and Access Control (UI)
     And the "purchases-table" should list only these transactions:
       | plant     | quantity | unit price | total |
       | Aloe Vera | 1        | 12.50      | 12.50 |
+
+  @M1-UI-15
+  Scenario: M1-UI-15 A Client who opens Add Plant is sent to the Admin login page
+    Given I am logged in to the Client App
+    When I open the page "/admin/plants/add"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "plant-form"
