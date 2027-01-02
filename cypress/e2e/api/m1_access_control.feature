@@ -56,3 +56,21 @@ Feature: M1 User Roles and Access Control (API)
       | data.status   | ACTIVE                                 |
     And the response timestamp "data.registeredAt" should be UTC
     And the response field "data.password" should not be present
+
+  @M1-API-06
+  Scenario: M1-API-06 The public plant list ignores a malformed token
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I use the token "abc.def.ghi"
+    When I send a GET request to "/api/client/public/plants?search=Aloe%20Vera"
+    Then the response status should be 200
+    And the response should contain:
+      | success                     | true                          |
+      | message                     | Plants retrieved successfully |
+      | data.totalElements          | 1                             |
+      | data.content.0.categoryPath | Indoor > Succulent            |
+    And the response list "data.content" should have "name" in this order:
+      | Aloe Vera |
