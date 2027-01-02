@@ -189,3 +189,14 @@ Feature: M1 User Roles and Access Control (API)
       | data.page          | 3    |
       | data.totalElements | 1    |
       | data.totalPages    | 1    |
+
+  @M1-API-15
+  Scenario: M1-API-15 The health check works without a token
+    Given I use no token
+    When I send a GET request to "/api/health"
+    Then the response status should be 200
+    And the response should contain:
+      | success       | true                   |
+      | message       | Application is running |
+      | data.status   | UP                     |
+      | data.database | UP                     |
