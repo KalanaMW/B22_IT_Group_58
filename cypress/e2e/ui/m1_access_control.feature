@@ -118,3 +118,21 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/client/plants"
     And "page-title" should show "Plant Catalog"
     And the header should show the Guest links
+
+  @M1-UI-12
+  Scenario: M1-UI-12 A Client sees the Client header on the Plant Catalog, Plant Details and My Purchases pages
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I am logged in to the Client App
+    When I open the page "/client/plants"
+    Then "page-title" should show "Plant Catalog"
+    And the header should show the Client "user"
+    When I open the page "/client/plants/{plant:Aloe Vera}"
+    Then "plant-name" should show "Aloe Vera"
+    And the header should show the Client "user"
+    When I open the page "/client/purchases"
+    Then "page-title" should show "My Purchases"
+    And the header should show the Client "user"
