@@ -1,0 +1,10 @@
+@ui @M1
+Feature: M1 User Roles and Access Control (UI)
+
+  @M1-UI-01
+  Scenario: M1-UI-01 A Guest who opens Categories is sent to the Admin login page
+    Given I use the Client App as a Guest
+    When I open the page "/admin/categories"
+    Then I should be on the page "/admin/login"
+    And "login-title" should show "Admin Login"
+    And I should not see "categories-table"
