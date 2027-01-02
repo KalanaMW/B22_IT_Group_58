@@ -176,3 +176,16 @@ Feature: M1 User Roles and Access Control (API)
     Then the response status should be 200
     And the response should contain:
       | data.totalElements | 0 |
+
+  @M1-API-14
+  Scenario: M1-API-14 A page after the last page returns an empty list
+    Given main category "Indoor" exists
+    And I use an Admin token
+    When I send a GET request to "/api/admin/categories?page=3"
+    Then the response status should be 200
+    And the response should contain:
+      | success            | true |
+      | data.content       | []   |
+      | data.page          | 3    |
+      | data.totalElements | 1    |
+      | data.totalPages    | 1    |
