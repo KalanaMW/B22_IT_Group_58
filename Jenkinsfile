@@ -57,7 +57,10 @@ pipeline {
 
   post {
     always {
-      junit testResults: 'reports/junit/team58-pilot-*.xml', allowEmptyResults: true
+      junit testResults: 'reports/junit/team58-pilot-*.xml,reports/junit/regression-*.xml',
+            allowEmptyResults: currentBuild.currentResult != 'SUCCESS'
+    }
+    cleanup {
       archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
     }
   }
