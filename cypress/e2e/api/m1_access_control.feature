@@ -200,3 +200,30 @@ Feature: M1 User Roles and Access Control (API)
       | message       | Application is running |
       | data.status   | UP                     |
       | data.database | UP                     |
+
+  @M1-API-16
+  Scenario: M1-API-16 Categories with the same name are listed in ID order
+    Given main category "Outdoor" exists
+    And main category "Indoor" exists
+    And sub-category "Cactus" exists under "Outdoor"
+    And I use an Admin token
+    When I send a POST request to "/api/admin/categories" with body:
+      """
+      { "name": "Cactus", "parentId": {category:Indoor} }
+      """
+    Then the response status should be 201
+    And I save the response field "data.id" as "indoorCactusId"
+    When I send a GET request to "/api/admin/categories?sortBy=name&sortDir=asc"
+    Then the response status should be 200
+    And the response should contain:
+      | success | true |
+    And the response list "data.content" should have "name" in this order:
+      | Cactus  |
+      | Cactus  |
+      | Indoor  |
+      | Outdoor |
+    And the response list "data.content" should have "id" in this order:
+      | {category:Cactus}  |
+      | {indoorCactusId}   |
+      | {category:Indoor}  |
+      | {category:Outdoor} |
