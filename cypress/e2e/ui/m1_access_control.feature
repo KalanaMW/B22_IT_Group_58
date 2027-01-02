@@ -136,3 +136,19 @@ Feature: M1 User Roles and Access Control (UI)
     When I open the page "/client/purchases"
     Then "page-title" should show "My Purchases"
     And the header should show the Client "user"
+
+  @M1-UI-13
+  Scenario: M1-UI-13 A Guest opens the Registration page from the Plant Details header
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I use the Client App as a Guest
+    When I open the page "/client/plants/{plant:Aloe Vera}"
+    Then "plant-name" should show "Aloe Vera"
+    And the header should show the Guest links
+    When I click "header-register"
+    Then I should be on the page "/client/register"
+    And "register-title" should show "Create an account"
+    And the header should show the Guest links
