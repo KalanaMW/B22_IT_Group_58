@@ -105,3 +105,13 @@ Feature: M1 User Roles and Access Control (API)
       | data.id           | {plant:Aloe Vera}  |
       | data.name         | Aloe Vera          |
       | data.categoryPath | Indoor > Succulent |
+
+  @M1-API-09
+  Scenario: M1-API-09 An API address that does not exist returns 404
+    Given I use no token
+    When I send a GET request to "/api/client/public/unknown"
+    Then the response status should be 404
+    And the response should contain:
+      | success | false              |
+      | message | Resource not found |
+    And the response field "data" should not be present
