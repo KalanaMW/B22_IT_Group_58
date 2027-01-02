@@ -1,53 +1,61 @@
-// Runs the automated tests on a Windows Jenkins machine.
-// The QA Training App and MySQL must already be running on the same machine.
+// Runs the merged regression suite against the dedicated Team 58 QA stack on Oracle A1.
 pipeline {
-  agent any
+  agent { label 'team58-cypress' }
 
   options {
-    timeout(time: 60, unit: 'MINUTES')
-    disableConcurrentBuilds() // all tests share one database
+    disableConcurrentBuilds()
+    skipDefaultCheckout()
+    timeout(time: 25, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '10'))
   }
 
   environment {
-    BASE_URL = 'http://localhost:8080'
+    CI = 'true'
     NO_COLOR = '1'
   }
 
   stages {
+    stage('Prepare workspace') {
+      steps {
+        dir('reports') {
+          deleteDir()
+        }
+        checkout scm
+      }
+    }
+    stage('Check QA environment') {
+      steps {
+        sh '''
+          set +x
+          set -eu
+          test "$BASE_URL" = 'http://team58-qa-app:8080'
+          test "$DB_HOST" = 'team58-qa-db'
+          test "$DB_NAME" = 'team58_qa_ci'
+          test -n "$DB_USER"
+          test -n "$DB_PASSWORD"
+          node --version
+          curl --fail --silent --show-error --max-time 10 "$BASE_URL/api/health"
+        '''
+      }
+    }
     stage('Install') {
       steps {
-        bat 'if exist reports rmdir /s /q reports'
-        bat 'npm ci --no-audit --no-fund'
+        sh 'npm ci --no-audit --no-fund'
       }
     }
-
-    stage('Check the app is running') {
+    stage('API and UI regression tests') {
       steps {
-        bat 'curl --fail --silent --show-error --output NUL %BASE_URL%/admin/login'
-      }
-    }
-
-    // A failure here is a new problem, so it fails the build.
-    stage('Regression tests') {
-      steps {
-        bat 'npm run ci:regression'
-      }
-    }
-
-    // These tests fail because of bugs already reported in Task 3.
-    // The stage is marked unstable, but the build is not blocked.
-    stage('Known bugs') {
-      steps {
-        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-          bat 'npm run ci:known-bugs'
-        }
+        sh 'npm run ci:regression'
       }
     }
   }
 
   post {
     always {
-      junit testResults: 'reports/junit/regression-*.xml', allowEmptyResults: true
+      junit testResults: 'reports/junit/team58-pilot-*.xml,reports/junit/regression-*.xml',
+            allowEmptyResults: currentBuild.currentResult != 'SUCCESS'
+    }
+    cleanup {
       archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
     }
   }
