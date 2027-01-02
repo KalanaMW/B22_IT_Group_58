@@ -26,3 +26,7 @@ Then('the header should show the Client {string}', (username) => {
   cy.byTestId('header-login').should('not.exist');
   cy.byTestId('header-register').should('not.exist');
 });
+
+Then('the Plant Catalog should list {string}', (plant) => {
+  cy.byTestId('plant-grid').contains('.plant-name', plant).should('be.visible');
+});

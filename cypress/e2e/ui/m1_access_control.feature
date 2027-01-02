@@ -43,3 +43,16 @@ Feature: M1 User Roles and Access Control (UI)
     And "login-title" should show "Login"
     And I should not see "purchases-table"
     And the header should show the Guest links
+
+  @M1-UI-06
+  Scenario: M1-UI-06 An Admin sees the Plant Catalog with the Guest header
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And these plants exist:
+      | name      | category  | price | quantity |
+      | Aloe Vera | Succulent | 12.50 | 10       |
+    And I am logged in to the Admin App
+    When I open the page "/client/plants"
+    Then "page-title" should show "Plant Catalog"
+    And the Plant Catalog should list "Aloe Vera"
+    And the header should show the Guest links
