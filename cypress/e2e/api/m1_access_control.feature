@@ -41,3 +41,18 @@ Feature: M1 User Roles and Access Control (API)
       | success | false                                              |
       | message | You do not have permission to access this resource |
     And the response field "data" should not be present
+
+  @M1-API-05
+  Scenario: M1-API-05 A Client reads only their own account details
+    Given Client "nimal_01" exists with password "Nimal@123"
+    And I use a Client token
+    When I send a GET request to "/api/client/me"
+    Then the response status should be 200
+    And the response should contain:
+      | success       | true                                   |
+      | message       | Account details retrieved successfully |
+      | data.username | user                                   |
+      | data.role     | CLIENT                                 |
+      | data.status   | ACTIVE                                 |
+    And the response timestamp "data.registeredAt" should be UTC
+    And the response field "data.password" should not be present
