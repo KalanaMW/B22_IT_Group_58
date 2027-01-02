@@ -191,3 +191,11 @@ Feature: M1 User Roles and Access Control (UI)
     And "plant-price" should show "12.50"
     And I should be on the page "/client/plants/{plant:Aloe Vera}"
     And the header should show the Guest links
+
+  @M1-UI-17
+  Scenario: M1-UI-17 A Client who opens /client is sent to the Plant Catalog with the Client header
+    Given I am logged in to the Client App
+    When I open the page "/client"
+    Then I should be on the page "/client/plants"
+    And "page-title" should show "Plant Catalog"
+    And the header should show the Client "user"
