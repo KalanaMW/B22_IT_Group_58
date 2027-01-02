@@ -160,3 +160,19 @@ Feature: M1 User Roles and Access Control (API)
     Then the response status should be 200
     And the response should contain:
       | data.totalElements | 0 |
+
+  @M1-API-13
+  Scenario: M1-API-13 A category sent as malformed JSON is rejected
+    Given I use an Admin token
+    When I send a POST request to "/api/admin/categories" with "application/json" text:
+      """
+      {"name":"Herbs",
+      """
+    Then the response status should be 400
+    And the response should contain:
+      | success | false                  |
+      | message | Malformed request body |
+    When I send a GET request to "/api/admin/categories?search=Herbs"
+    Then the response status should be 200
+    And the response should contain:
+      | data.totalElements | 0 |
