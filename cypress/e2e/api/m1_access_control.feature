@@ -125,3 +125,22 @@ Feature: M1 User Roles and Access Control (API)
       | success | false                                            |
       | message | Method DELETE is not supported for this endpoint |
     And the response field "data" should not be present
+
+  @M1-API-11
+  Scenario: M1-API-11 A plant cannot be created through the public plant list
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And I use no token
+    When I send a POST request to "/api/client/public/plants" with body:
+      """
+      { "name": "Mint", "categoryId": {category:Succulent}, "price": 5.00, "quantity": 10 }
+      """
+    Then the response status should be 405
+    And the response should contain:
+      | success | false                                          |
+      | message | Method POST is not supported for this endpoint |
+    When I send a GET request to "/api/client/public/plants?search=Mint"
+    Then the response status should be 200
+    And the response should contain:
+      | success            | true |
+      | data.totalElements | 0    |
