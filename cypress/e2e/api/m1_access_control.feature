@@ -74,3 +74,18 @@ Feature: M1 User Roles and Access Control (API)
       | data.content.0.categoryPath | Indoor > Succulent            |
     And the response list "data.content" should have "name" in this order:
       | Aloe Vera |
+
+  @M1-API-07
+  Scenario: M1-API-07 The public category list accepts an Admin token
+    Given main category "Indoor" exists
+    And sub-category "Succulent" exists under "Indoor"
+    And I use an Admin token
+    When I send a GET request to "/api/client/public/categories"
+    Then the response status should be 200
+    And the response should contain:
+      | success | true                              |
+      | message | Categories retrieved successfully |
+    And the response list "data" should have "name" in this order:
+      | Indoor |
+    And the response list "data.0.subCategories" should have "name" in this order:
+      | Succulent |
