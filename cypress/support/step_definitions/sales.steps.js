@@ -36,6 +36,11 @@ Given('the default Client has bought {int} {string}', (quantity, plant) =>
   cy.getToken('client', CLIENT).then((token) =>
     createSale('client', token, plant, quantity).then((id) => saveId('lastPurchase', id))));
 
+Given('Client {string} with password {string} has bought {int} {string}',
+  (username, password, quantity, plant) =>
+    cy.getToken('client', { username, password }).then((token) =>
+      createSale('client', token, plant, quantity)));
+
 Given('the last purchase was recorded at {string}', (utc) =>
   cy.then(() => cy.task('setM6SaleTime', { id: Number(fillIds('{lastPurchase}')), utc })));
 

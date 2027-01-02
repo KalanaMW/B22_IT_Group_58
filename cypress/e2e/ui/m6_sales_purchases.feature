@@ -205,15 +205,16 @@ Feature: M6 Sales and Purchases (UI)
     Then the "purchases-table" should be empty with message "You have not made any purchases yet."
     And the Browse plants link should lead to the Plant Catalog
 
-  # Covers the signed-in Client's purchase details and actions.
-  # Cross-account isolation (BUG-002) remains outside this scenario.
-  @M6-UI-14 @known-bug @BUG-008
+  @M6-UI-14 @known-bug @BUG-002 @BUG-008
   Scenario: M6-UI-14 My Purchases shows the purchase time and no edit or cancel actions
     Given these plants exist:
       | name        | category | price | quantity |
       | Snake Plant | Foliage  | 15.00 | 5        |
+      | Aloe Vera   | Foliage  | 8.50  | 12       |
     And the default Client has bought 2 "Snake Plant"
     And the last purchase was recorded at "2026-11-26T04:12:00Z"
+    And Client "nimal01" exists with password "Nimal@123"
+    And Client "nimal01" with password "Nimal@123" has bought 1 "Aloe Vera"
     And I am logged in to the Client App
     When I open the page "/client/purchases"
     Then the "purchases-table" should list only these transactions:
