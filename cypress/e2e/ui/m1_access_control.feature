@@ -34,3 +34,12 @@ Feature: M1 User Roles and Access Control (UI)
     Then I should be on the page "/admin/login"
     And "login-title" should show "Admin Login"
     And I should not see "users-table"
+
+  @M1-UI-05
+  Scenario: M1-UI-05 An Admin who opens My Purchases is sent to the Client login page
+    Given I am logged in to the Admin App
+    When I open the page "/client/purchases"
+    Then I should be on the Client login page with return page "/client/purchases"
+    And "login-title" should show "Login"
+    And I should not see "purchases-table"
+    And the header should show the Guest links

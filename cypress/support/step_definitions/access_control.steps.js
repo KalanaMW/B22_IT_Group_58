@@ -1,7 +1,22 @@
 import { Then } from '@badeball/cypress-cucumber-preprocessor';
 
+Then('I should be on the Client login page with return page {string}', (page) => {
+  cy.location().should(({ pathname, search }) => {
+    expect(pathname).to.eq('/client/login');
+    expect(new URLSearchParams(search).get('returnTo'), 'returnTo').to.eq(page);
+  });
+});
+
 Then('I should not see {string}', (element) => {
   cy.byTestId(element).should('not.exist');
+});
+
+Then('the header should show the Guest links', () => {
+  cy.byTestId('header-login').should('be.visible').and('contain.text', 'Login');
+  cy.byTestId('header-register').should('be.visible').and('contain.text', 'Register');
+  cy.byTestId('header-username').should('not.exist');
+  cy.byTestId('header-my-purchases').should('not.exist');
+  cy.byTestId('header-logout').should('not.exist');
 });
 
 Then('the header should show the Client {string}', (username) => {
